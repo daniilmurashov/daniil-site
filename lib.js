@@ -66,14 +66,14 @@ export function stats(uid) {
 
 export function page(ctx, title, body, opts = {}) {
   const u = ctx.user, a = (href, text) => h`<a href="${href}" class="${ctx.path === href ? 'on' : ''}">${text}</a>`;
-  const nav = !u ? [a('/', 'Home'), a('/#lesson', 'Lessons'), a('/#try', 'Try it'), a('/#about', 'About'), a('/#prices', 'Prices'), a('/login', 'Log in'), h`<a class="btn" href="/signup">Free trial</a>`]
-    : u.role === 'teacher' ? [a('/admin', 'HQ'), a('/admin/students', 'Students'), a('/admin/payments', 'Payments'), a('/admin/debates', 'Debates'), a('/admin/schedule', 'Schedule'), a('/admin/reviews', 'Reviews'), a('/admin/settings', 'Settings')]
-    : [a('/me', 'Base'), a('/me/book', 'Book'), a('/me/buy', 'Pay'), a('/me/homework', 'Homework'), a('/me/notes', 'Notes'), a('/me/map', 'Map'), a('/me/league', 'League'), a('/me/profile', 'Profile')];
+  const nav = !u ? [a('/', 'Home'), a('/#lesson', 'Lessons'), a('/test', 'Level test'), a('/club', 'Debate club'), a('/#about', 'About'), a('/#prices', 'Prices'), a('/login', 'Log in'), h`<a class="btn" href="/signup">Free trial</a>`]
+    : u.role === 'teacher' ? [a('/admin', 'HQ'), a('/admin/students', 'Students'), a('/admin/roster', 'Roster'), a('/admin/assign', 'Assign'), a('/admin/payments', 'Payments'), a('/admin/debates', 'Debates'), a('/admin/schedule', 'Schedule'), a('/admin/reviews', 'Reviews'), a('/admin/settings', 'Settings')]
+    : [a('/me', 'Base'), a('/me/book', 'Book'), a('/me/buy', 'Pay'), a('/me/homework', 'Homework'), a('/me/notes', 'Notes'), a('/me/words', 'Words'), a('/me/map', 'Map'), a('/me/league', 'League'), a('/club', 'Club'), a('/test', 'Test'), a('/me/profile', 'Profile')];
   return '<!doctype html>' + h`<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} · Daniil Murashov</title><link rel="icon" href="/assets/icon.svg"><link rel="stylesheet" href="/style.css"></head><body class="${opts.home ? 'home' : 'app'}">
 <header><a class="logo" href="/"><i>&lt;/&gt;</i> Daniil Murashov</a><nav>${nav}${u ? h`<form method="post" action="/logout"><input type="hidden" name="csrf" value="${ctx.csrf}"><button class="link">Log out</button></form>` : ''}</nav></header>
 <main>${ctx.q.msg ? h`<p class="flash">${ctx.q.msg}</p>` : ''}${body}</main>
-<footer>English and Spanish lessons with Daniil Murashov · <a href="/privacy">Privacy</a> ${setting('contact') ? h`· ${setting('contact')}` : ''}</footer>${opts.home ? h`<script src="/assets/home.js"></script>` : ''}</body></html>`;
+<footer>English and Spanish lessons with Daniil Murashov · <a href="/privacy">Privacy</a> ${setting('contact') ? h`· ${setting('contact')}` : ''}</footer>${opts.home ? h`<script src="/assets/home.js"></script>` : ''}<script src="/assets/motion.js" defer></script></body></html>`;
 }
 export const form = (ctx, action, body, cls = '') => h`<form method="post" action="${action}" class="${cls}"><input type="hidden" name="csrf" value="${ctx.csrf}">${body}</form>`;
 export const options = (list, sel) => list.map(([v, t]) => h`<option value="${v}" ${String(v) === String(sel) ? 'selected' : ''}>${t}</option>`);

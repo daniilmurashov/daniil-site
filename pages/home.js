@@ -1,5 +1,6 @@
 import { all, setting } from '../db.js';
 import { route, page, h, listPrice, LANG } from '../lib.js';
+import { homeExtras } from './extra.js';
 
 const shown = r => r.age === '18+' ? r.name.split(' ')[0] : r.name[0] + '.';
 
@@ -12,19 +13,15 @@ route('GET', '/', null, ctx => {
 
   return page(ctx, 'English and Spanish lessons', h`
 <div id="data" data-json="${data}" hidden></div>
-<section class="hero">
-  <div>
-    <h1>${setting('headline')}</h1>
-    <p class="lead">${setting('intro')}</p>
-    <p class="actions"><a class="btn" href="/signup">Book a free trial</a><a class="btn ghost" href="#try">Test your English</a></p>
-    <p class="dim">Online, 1-to-1. English €${listPrice('en')}, Spanish €${listPrice('es')} per hour.</p>
-  </div>
-  <figure class="win portrait">
-    <figcaption><span class="tab">daniil.jpg</span><button type="button" id="codeview" aria-pressed="false">View as code</button></figcaption>
-    <div class="stage"><img id="face" src="/assets/portrait.webp" alt="Daniil Murashov, smiling, in a suit and tie" width="600" height="600"><canvas id="glyphs" width="600" height="600" aria-hidden="true"></canvas></div>
-    <p class="status"><span id="status">Move over the photo. It is made of words you will learn.</span></p>
-  </figure>
+<section class="cine">
+  <div class="bigname" aria-hidden="true"><span>Daniil</span><span>Murashov</span></div>
+  <div class="me"><img src="/assets/cutout.webp" alt="Daniil Murashov in a suit and tie, holding a medal case"><img class="colour" src="/assets/cutout.webp" alt="" aria-hidden="true"></div>
+  <div class="pitch"><h1>${setting('headline')}</h1><p class="actions"><a class="btn" href="/signup">Book a free trial</a><a class="btn ghost" href="/test">Take the level test</a></p></div>
+  <p class="marked" title="Click for another correction">I <s>live</s><ins>have lived</ins> here for six years.<small>Present perfect: it started in the past and is still true.</small></p>
 </section>
+<div class="marquee" aria-hidden="true"><div>${[1, 2].map(() => ['English', 'Spanish', 'Debate', 'Computer Science', 'Trinity College Dublin'].map(t => h`<span>${t}</span>`))}</div></div>
+
+<section class="story"><div class="pin"><h2>The road here</h2><div class="track">${[...log].reverse().map(([age, what, more]) => h`<article><b>${age}</b><h3>${what}</h3><p>${more}</p></article>`)}<article><b>UCD</b><h3>Competitive debating</h3><p>Earlsfort competition, 30–31 October</p></article><article><b>4</b><h3>Languages</h3><p>Russian, Ukrainian, English, Spanish</p></article></div></div></section>
 
 <section class="win term" aria-label="Interactive terminal">
   <div class="bartop"><span class="tab">ask.sh</span><span class="dim">Click a command or type your own</span></div>
@@ -74,14 +71,15 @@ you:    "I take your point, but..."</pre></div>
   </div>
 </section>
 
+${homeExtras()}
+
 <section id="about">
   <h2>Who is teaching you</h2>
   <div class="two">
     <div>
       <p class="pre lead">${setting('about')}</p>
-      <ul class="tags">${['Russian', 'Ukrainian', 'English', 'Spanish (B2–C1)', 'Played football professionally', 'Debating'].map(t => h`<li>${t}</li>`)}</ul>
+      <ul class="tags">${['Russian', 'Ukrainian', 'English', 'Spanish (B2–C1)', 'Played football professionally', 'Debating: Earlsfort competition at UCD'].map(t => h`<li>${t}</li>`)}</ul>
     </div>
-    <ol class="gitlog">${log.map(([age, what, more]) => h`<li><code>age ${age}</code><b>${what}</b><span>${more}</span></li>`)}</ol>
   </div>
   ${video ? h`<div class="win videowin"><div class="bartop"><span class="tab">introduction.mp4</span></div>
     <button type="button" class="facade" data-video="${video}" aria-label="Play my introduction video"><img src="https://i.ytimg.com/vi/${video}/hqdefault.jpg" alt=""><span class="play">▶</span></button></div>` : ''}

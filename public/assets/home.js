@@ -4,50 +4,6 @@ const data = JSON.parse($('#data').dataset.json);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* portrait made of words: compiles into the photo, then a lens shows the "source" */
-(() => {
-  const img = $('#face'), canvas = $('#glyphs'), g = canvas.getContext('2d'), btn = $('#codeview');
-  const code = document.createElement('canvas'); code.width = code.height = 600;
-  let lens = null, full = false, scan = calm ? 1 : 0, started = null;
-  const paint = () => {
-    g.clearRect(0, 0, 600, 600);
-    if (full) return g.drawImage(code, 0, 0);
-    if (scan < 1) {
-      const y = scan * 600;
-      g.drawImage(code, 0, y, 600, 600 - y, 0, y, 600, 600 - y);
-      g.fillStyle = '#7cf5c4'; g.fillRect(0, y - 2, 600, 3);
-    } else if (lens) {
-      g.save(); g.beginPath(); g.arc(lens.x, lens.y, 95, 0, 7); g.clip();
-      g.fillStyle = '#0c1024'; g.fillRect(0, 0, 600, 600); g.drawImage(code, 0, 0); g.restore();
-      g.strokeStyle = '#7cf5c4'; g.lineWidth = 2; g.beginPath(); g.arc(lens.x, lens.y, 95, 0, 7); g.stroke();
-    }
-  };
-  // while compiling, only the part above the scan line shows the real photo
-  const clip = () => { img.style.clipPath = full ? 'inset(0 0 100% 0)' : `inset(0 0 ${(1 - scan) * 100}% 0)`; };
-  const animate = t => { started ??= t; scan = Math.min(1, Math.max(0, (t - started - 900) / 1800)); clip(); paint(); if (scan < 1) requestAnimationFrame(animate); };
-  const build = () => {
-    const s = document.createElement('canvas'); s.width = s.height = 90;
-    const sg = s.getContext('2d', { willReadFrequently: true }); sg.filter = 'contrast(1.4) brightness(1.08)'; sg.drawImage(img, 0, 0, 90, 90);
-    const px = sg.getImageData(0, 0, 90, 90).data, c = code.getContext('2d');
-    const words = 'argue because however debate fluency porque aunque reliable listen speak weigh hablar '.replace(/ /g, '·');
-    c.font = '700 8.5px "JetBrains Mono", monospace'; c.textBaseline = 'top';
-    let k = 0;
-    const z = 600 / 90;
-    for (let y = 0; y < 90; y++) for (let x = 0; x < 90; x++) {
-      const i = (y * 90 + x) * 4; if (px[i + 3] < 120) continue;
-      const l = (px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11) / 255;
-      const v = Math.min(1, Math.max(0, (l - .08) / .66)), hue = 262 - v * 105;
-      c.fillStyle = `hsl(${hue} 80% ${8 + v * 52}% / .55)`; c.fillRect(x * z, y * z, z, z);
-      c.fillStyle = `hsl(${hue} 95% ${22 + v * 70}%)`;
-      c.fillText(words[k++ % words.length], x * z + 1, y * z);
-    }
-    clip(); paint(); if (!calm) requestAnimationFrame(animate);
-  };
-  Promise.all([img.decode(), document.fonts.load('700 10px "JetBrains Mono"')]).then(build);
-  const move = e => { if (scan < 1) return; const r = canvas.getBoundingClientRect(); lens = { x: (e.clientX - r.left) * 600 / r.width, y: (e.clientY - r.top) * 600 / r.height }; paint(); };
-  canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerdown', move);
-  canvas.addEventListener('pointerleave', () => { lens = null; paint(); });
-  btn.onclick = () => { full = !full; scan = 1; btn.textContent = full ? 'View photo' : 'View as code'; btn.setAttribute('aria-pressed', full); clip(); paint(); };
-})();
 
 /* terminal */
 (() => {

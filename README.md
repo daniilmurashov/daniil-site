@@ -24,7 +24,10 @@
 ## Your data
 Everything is in `data/site.db`. Copy that folder to back it up. Do not share it.
 
+## Put it online
+Use a host that runs Docker with HTTPS and a **persistent disk mounted at `/data`** (without it, every redeploy erases your students).
+Set `SETUP_KEY` to a long secret, and `TRUST_PROXY=1` behind the host's proxy. Run one instance only.
+Then open `/setup`, create your account, and download a backup from Roster every week.
+
 ## Not included yet
-- Automatic emails and reminders (needs an email service). Students can add lessons to their calendar, with a 1-hour alarm.
-- A new Meet link per booking (needs Google Calendar API setup). One permanent room is used.
-- Putting it online (hosting, HTTPS, Secure cookies, backups). Do this before real students use it.
+Automatic emails and reminders, automatic payment confirmation, a new Meet link per booking.

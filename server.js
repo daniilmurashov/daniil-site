@@ -6,11 +6,14 @@ import './pages/home.js';
 import './pages/public.js';
 import './pages/student.js';
 import './pages/admin.js';
+import './pages/extra.js';
 
 const attempts = new Map();
+const prod = process.env.NODE_ENV === 'production';
+run('DELETE FROM sessions WHERE expires<?', Date.now());
 export const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
-  const send = (code, type, body, extra = {}) => { res.writeHead(code, { 'content-type': type, 'x-content-type-options': 'nosniff', 'referrer-policy': 'same-origin', 'x-frame-options': 'DENY',
+  const send = (code, type, body, extra = {}) => { res.writeHead(code, { 'content-type': type, 'x-content-type-options': 'nosniff', 'referrer-policy': 'same-origin', 'x-frame-options': 'DENY', ...(prod && { 'strict-transport-security': 'max-age=31536000' }),
     'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https:; frame-src https://www.youtube-nocookie.com; script-src 'self'; frame-ancestors 'none'", ...extra }); res.end(body); };
   try {
     if (url.pathname === '/style.css' || url.pathname === '/tz.js') return send(200, url.pathname.endsWith('css') ? 'text/css' : 'text/javascript', readFileSync(new URL('./public' + url.pathname, import.meta.url)));
@@ -20,8 +23,8 @@ export const server = createServer(async (req, res) => {
     const session = sid && get('SELECT * FROM sessions WHERE token=? AND expires>?', sid, Date.now());
     const ctx = { req, path: url.pathname, q: Object.fromEntries(url.searchParams), body: {}, csrf: session?.csrf || '', sid,
       user: session ? get('SELECT * FROM users WHERE id=?', session.user_id) : null,
-      login(user) { const t = token(); run('INSERT INTO sessions VALUES(?,?,?,?)', t, user.id, token(), Date.now() + 14 * 864e5); res.setHeader('set-cookie', `sid=${t}; HttpOnly; SameSite=Lax; Path=/; Max-Age=1209600`); },
-      limit(key) { const k = key + req.socket.remoteAddress, a = (attempts.get(k) || []).filter(t => t > Date.now() - 6e5); if (a.length >= 8) throw new Oops('Too many attempts. Wait 10 minutes.'); a.push(Date.now()); attempts.set(k, a); } };
+      login(user) { const t = token(); run('INSERT INTO sessions VALUES(?,?,?,?)', t, user.id, token(), Date.now() + 14 * 864e5); res.setHeader('set-cookie', `sid=${t}; HttpOnly; SameSite=Lax; Path=/; Max-Age=1209600${prod ? '; Secure' : ''}`); },
+      limit(key) { const k = key + ((process.env.TRUST_PROXY && req.headers['x-forwarded-for']?.split(',').pop().trim()) || req.socket.remoteAddress), a = (attempts.get(k) || []).filter(t => t > Date.now() - 6e5); if (a.length >= 8) throw new Oops('Too many attempts. Wait 10 minutes.'); a.push(Date.now()); attempts.set(k, a); } };
     let match; const r = routes.find(r => r.method === req.method && (match = r.re.exec(url.pathname)));
     if (!r) return send(404, 'text/html', page(ctx, 'Not found', h`<h1>Level not found</h1><a href="/">Back home</a>`));
     if (r.role && !ctx.user) return send(303, 'text/plain', '', { location: '/login' });
@@ -41,4 +44,4 @@ export const server = createServer(async (req, res) => {
   } catch (e) { console.error(e); if (!res.headersSent) send(500, 'text/plain', 'Something went wrong'); }
 });
 const port = process.env.PORT ?? 3000;
-server.listen(port, '127.0.0.1', () => process.env.PORT === '0' || console.log(`Open http://localhost:${port}`));
+server.listen(port, process.env.HOST || '127.0.0.1', () => process.env.PORT === '0' || console.log(`Open http://localhost:${port}`));
